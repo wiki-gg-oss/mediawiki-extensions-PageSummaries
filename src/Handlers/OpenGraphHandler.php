@@ -1,0 +1,100 @@
+<?php
+namespace MediaWiki\Extension\PageDescriptions\Handlers;
+
+use MediaWiki\Config\Config;
+use MediaWiki\Context\IContextSource;
+use MediaWiki\Extension\PageDescriptions\PageSummary;
+use MediaWiki\Extension\PageDescriptions\PageThumbnail;
+use MediaWiki\Html\Html;
+use MediaWiki\MainConfigNames;
+use MediaWiki\Output\OutputPage;
+use MediaWiki\Parser\ParserOutput;
+use MediaWiki\Title\Title;
+use MediaWiki\Utils\UrlUtils;
+use RepoGroup;
+
+final class OpenGraphHandler implements
+    \MediaWiki\Output\Hook\OutputPageParserOutputHook
+{
+    public function __construct(
+        private readonly Config $config,
+        private readonly UrlUtils $urlUtils,
+        private readonly RepoGroup $repoGroup
+    ) { }
+
+	/**
+	 * @param OutputPage $outputPage
+	 * @param ParserOutput $parserOutput ParserOutput instance being added in $outputPage
+	 * @return void This hook must not abort, it must return no value
+	 */
+	public function onOutputPageParserOutput( $outputPage, $parserOutput ): void {
+        $props = $this->produceOpenGraphProperties(
+            $outputPage,
+            $outputPage->getTitle(),
+            $parserOutput
+        );
+        foreach ( $props as $key => $value ) {
+            if ( $value ) {
+                $outputPage->addHeadItem(
+                    "pagedesc:og:$key",
+                    Html::element( 'meta', [
+                        'property' => $key,
+                        'content' => $value
+                    ] )
+                );
+            }
+        }
+    }
+
+    private function produceOpenGraphProperties(
+        IContextSource $context,
+        Title $title,
+        ParserOutput $parserOutput
+    ): array {
+        $results = [];
+
+        $isMainPage = $title->isMainPage();
+
+        // Output title properties
+        if ( $isMainPage ) {
+            $results['og:type'] = 'website';
+            $results['og:title'] = $context->msg( 'opengraphmeta-site-name' )->parse();
+        } else {
+            $results['og:type'] = 'article';
+            $results['og:title'] = $title->getPrefixedText();
+            $results['og:site_name'] = $context->msg( 'opengraphmeta-site-name' )->parse();
+        }
+        
+        // Add canonical URL
+        $results['og:url'] = $title->getFullURL( proto: PROTO_CANONICAL );
+
+        // Handle the page image
+        if ( $isMainPage ) {
+            // For the main pages, only output the wiki's logo
+            $results['og:image'] = $this->config->get( MainConfigNames::Logo );
+        } else {
+            // For regular pages, look up #setmainimage value
+            // TODO: need to integrate PageImages in some way
+            $thumbKey = PageThumbnail::getFromParserOutput( $parserOutput );
+            // Now look up the file...
+            $thumbFile = $thumbKey ? $this->repoGroup->findFile( $thumbKey ) : null;
+            // Now add the property if the file exists
+            if ( $thumbFile && $thumbFile->exists() ) {
+                $results['og:image'] = $thumbFile->createThumb( 1200, 630 );
+            }
+        }
+
+        // Handle the summary (requires Description2)
+        $summary = PageSummary::getFromParserOutput( $parserOutput );
+        if ( $summary ) {
+            $results['og:description'] = $summary;
+        }
+
+        // Make sure to expand og:image's URL
+        if ( isset( $results['og:image'] ) ) {
+            $results['og:image'] = $this->urlUtils->expand( $results['og:image'], PROTO_CANONICAL );
+        }
+
+        return $results;
+    }
+}

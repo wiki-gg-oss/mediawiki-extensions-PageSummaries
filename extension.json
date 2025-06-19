@@ -23,6 +23,23 @@
 	"AutoloadNamespaces": {
 		"MediaWiki\\Extension\\PageDescriptions\\": "src/"
 	},
+	"HookHandlers": {
+		"parser": {
+			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\ParserHandler"
+		},
+		"opengraph": {
+			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\OpenGraphHandler",
+			"services": [
+				"MainConfig",
+				"UrlUtils",
+				"RepoGroup"
+			]
+		}
+	},
+	"Hooks": {
+		"ParserFirstCallInit": "parser",
+		"OutputPageParserOutput": "opengraph"
+	},
 	"config_prefix": "wgPageDesc",
 	"config": {},
 	"manifest_version": 2
