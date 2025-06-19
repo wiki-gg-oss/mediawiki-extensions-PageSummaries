@@ -34,11 +34,20 @@
 				"UrlUtils",
 				"RepoGroup"
 			]
+		},
+		"search": {
+			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\SearchHandler",
+			"services": [
+				"SearchResultThumbnailProvider",
+				"PageProps",
+				"RepoGroup"
+			]
 		}
 	},
 	"Hooks": {
 		"ParserFirstCallInit": "parser",
-		"OutputPageParserOutput": "opengraph"
+		"OutputPageParserOutput": "opengraph",
+		"SearchResultProvideThumbnail": "search"
 	},
 	"config_prefix": "wgPageDesc",
 	"config": {},
