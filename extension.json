@@ -42,14 +42,34 @@
 				"PageProps",
 				"RepoGroup"
 			]
-		}
+		},
+        "structureddata": {
+            "class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\StructuredDataHandler",
+            "services": [
+                "MainConfig"
+            ]
+        }
 	},
 	"Hooks": {
 		"ParserFirstCallInit": "parser",
+		"BeforePageDisplay": "structureddata",
 		"OutputPageParserOutput": "opengraph",
 		"SearchResultProvideThumbnail": "search"
 	},
 	"config_prefix": "wgPageDesc",
-	"config": {},
+	"config": {
+        "PublisherName": {
+            "value": ""
+        },
+        "PublisherUrl": {
+            "value": ""
+        },
+        "PublisherLogo": {
+            "value": ""
+        },
+        "PublisherSocials": {
+            "value": []
+        }
+	},
 	"manifest_version": 2
 }
