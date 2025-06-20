@@ -3,32 +3,39 @@ namespace MediaWiki\Extension\PageDescriptions\Handlers;
 
 use FormatJson;
 use MediaWiki\Config\Config;
+use MediaWiki\Extension\PageDescriptions\PageThumbnail;
 use MediaWiki\Html\Html;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Output\OutputPage;
+use MediaWiki\Parser\ParserOutput;
 use MediaWiki\Title\Title;
-use Skin;
+use RepoGroup;
 
 class StructuredDataHandler implements
-    \MediaWiki\Hook\BeforePageDisplayHook
+    \MediaWiki\Output\Hook\OutputPageParserOutputHook
 {
     public function __construct(
-        private readonly Config $config
+        private readonly Config $config,
+        private readonly RepoGroup $repoGroup
     ) { }
 
     /**
-     * Inserts structured data into a page.
-     * @param OutputPage $out
-     * @param Skin $skin
-     */
-    public function onBeforePageDisplay( $out, $skin ): void {
-        if ( !$out->getTitle() ) {
+	 * @param OutputPage $outputPage
+	 * @param ParserOutput $parserOutput ParserOutput instance being added in $outputPage
+	 * @return void This hook must not abort, it must return no value
+	 */
+	public function onOutputPageParserOutput( $outputPage, $parserOutput ): void {
+        if ( !$outputPage->getTitle() ) {
             return;
         }
 
-        $structuredData = $this->makeStructuredData( $out );
+        if ( array_key_exists( 'jsonld', $outputPage->getHeadItemsArray() ) ) {
+            return;
+        }
+
+        $structuredData = $this->makeStructuredData( $outputPage, $parserOutput );
         if ( $structuredData ) {
-            $out->addHeadItem( 'StructuredData', Html::rawElement(
+            $outputPage->addHeadItem( 'StructuredData', Html::rawElement(
                 'script',
                 [ 'type' => 'application/ld+json' ],
                 FormatJson::encode( $structuredData, false, FormatJson::UTF8_OK )
@@ -38,15 +45,8 @@ class StructuredDataHandler implements
 
     /**
      * Constructs structured data for an OutputPage.
-     *
-     * Currently only produces sitelinks search boxes on the main page.
-     *
-     * TODO: article structured data
-     *
-     * @param OutputPage $out
-     * @return array|null
      */
-    private function makeStructuredData( OutputPage $out ): ?array {
+    private function makeStructuredData( OutputPage $out, ParserOutput $parserOutput ): ?array {
         $articlePath = $this->config->get( MainConfigNames::ArticlePath );
         $canonicalServer = $this->config->get( MainConfigNames::CanonicalServer );
         $siteName = $this->config->get( MainConfigNames::Sitename );
@@ -84,6 +84,20 @@ class StructuredDataHandler implements
                 ],
             ];
         } else {
+            $thumbData = [];
+            // For regular pages, look up #setmainimage value
+            // TODO: need to integrate PageImages in some way
+            $thumbKey = PageThumbnail::getFromParserOutput( $parserOutput );
+            // Now look up the file...
+            $thumbFile = $thumbKey ? $this->repoGroup->findFile( $thumbKey ) : null;
+            // Now add the property if the file exists
+            if ( $thumbFile && $thumbFile->exists() ) {
+                $thumbData['image'] = [
+                    '@type' => 'ImageObject',
+                    'url'   => $thumbFile->createThumb( 1200, 630 ),
+                ];
+            }
+
             return [
                 '@context'         => 'https://schema.org',
                 '@type'            => 'Article',
@@ -91,6 +105,7 @@ class StructuredDataHandler implements
                 'headline'         => $out->getHTMLTitle(),
                 'mainEntityOfPage' => strip_tags( $out->getPageTitle() ),
                 'url'              => $out->getTitle()->getFullURL( proto: PROTO_CANONICAL ),
+                ...$thumbData,
                 'author'           => [
                     '@type'        => 'Organization',
                     'name'         => $mpNameText,
