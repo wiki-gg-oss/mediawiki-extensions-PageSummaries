@@ -22,6 +22,10 @@ class StructuredDataHandler implements
      * @param Skin $skin
      */
     public function onBeforePageDisplay( $out, $skin ): void {
+        if ( !$out->getTitle() ) {
+            return;
+        }
+
         $structuredData = $this->makeStructuredData( $out );
         if ( $structuredData ) {
             $out->addHeadItem( 'StructuredData', Html::rawElement(
@@ -46,16 +50,12 @@ class StructuredDataHandler implements
         $articlePath = $this->config->get( MainConfigNames::ArticlePath );
         $canonicalServer = $this->config->get( MainConfigNames::CanonicalServer );
         $siteName = $this->config->get( MainConfigNames::Sitename );
-        $publisherName = $this->config->get( 'PageDescPublisherName' );
-        $publisherUrl = $this->config->get( 'PageDescPublisherUrl' );
-        $publisherLogoUrl = $this->config->get( 'PageDescPublisherLogo' );
-        $publisherSocials = $this->config->get( 'PageDescPublisherSocials' );
+
+        $mpTitle = Title::newMainPage();
+        $mpNameMsg = wfMessage( 'pagetitle-view-mainpage' );
+        $mpNameText = $mpNameMsg->isDisabled() ? $siteName : $mpNameMsg->text();
 
         if ( $out->getTitle()->isMainPage() ) {
-            $mpTitle = Title::newMainPage();
-            $mpNameMsg = wfMessage( 'pagetitle-view-mainpage' );
-            $mpNameText = $mpNameMsg->isDisabled() ? $siteName : $mpNameMsg->text();
-
             return [
                 '@context'        => 'https://schema.org',
                 '@type'           => 'WebSite',
@@ -71,17 +71,9 @@ class StructuredDataHandler implements
                     // reason. Set it to the domain name.
                     preg_replace( '/^https?:\/\//', '', $canonicalServer )
                 ] ) ),
-                'url'             => $mpTitle->getFullURL(),
-                'publisher'       => [
-                    '@type'       => 'Organization',
-                    'name'        => $publisherName,
-                    'url'         => $publisherUrl,
-                    'logo'        => [
-                        '@type'   => 'ImageObject',
-                        'url'     => $publisherLogoUrl,
-                    ],
-                    'sameAs'      => $publisherSocials,
-                ],
+                'url'             => $mpTitle->getFullURL( proto: PROTO_CANONICAL ),
+                'logo'            => $this->getWikiLogoData(),
+                'publisher'       => $this->getPublisherData(),
                 'potentialAction' => [
                     '@type'       => 'SearchAction',
                     'target'      => wfAppendQuery(
@@ -91,8 +83,44 @@ class StructuredDataHandler implements
                     'query-input' => 'required name=search_term_string',
                 ],
             ];
+        } else {
+            return [
+                '@context'         => 'https://schema.org',
+                '@type'            => 'Article',
+                'name'             => $out->getHTMLTitle(),
+                'headline'         => $out->getHTMLTitle(),
+                'mainEntityOfPage' => strip_tags( $out->getPageTitle() ),
+                'url'              => $out->getTitle()->getFullURL( proto: PROTO_CANONICAL ),
+                'author'           => [
+                    '@type'        => 'Organization',
+                    'name'         => $mpNameText,
+                    'url'          => $mpTitle->getFullURL( proto: PROTO_CANONICAL ),
+                    'logo'         => $this->getWikiLogoData(),
+                ],
+                'publisher'        => $this->getPublisherData(),
+            ];
         }
 
         return null;
+    }
+
+    private function getWikiLogoData(): array {
+        return [
+            '@type' => 'ImageObject',
+            'url'   => $this->config->get( MainConfigNames::Logo ),
+        ];
+    }
+
+    private function getPublisherData(): array {
+        return [
+            '@type'     => 'Organization',
+            'name'      => $this->config->get( 'PageDescPublisherName' ),
+            'url'       => $this->config->get( 'PageDescPublisherUrl' ),
+            'logo'      => [
+                '@type' => 'ImageObject',
+                'url'   => $this->config->get( 'PageDescPublisherLogo' ),
+            ],
+            'sameAs'    => $this->config->get( 'PageDescPublisherSocials' ),
+        ];
     }
 }
