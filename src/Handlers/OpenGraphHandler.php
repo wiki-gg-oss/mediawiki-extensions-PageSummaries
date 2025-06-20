@@ -28,6 +28,10 @@ final class OpenGraphHandler implements
 	 * @return void This hook must not abort, it must return no value
 	 */
 	public function onOutputPageParserOutput( $outputPage, $parserOutput ): void {
+        if ( array_key_exists( 'pagedesc:og:type', $outputPage->getHeadItemsArray() ) ) {
+            return;
+        }
+        
         $props = $this->produceOpenGraphProperties(
             $outputPage,
             $outputPage->getTitle(),
