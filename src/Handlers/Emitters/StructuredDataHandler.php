@@ -99,7 +99,7 @@ class StructuredDataHandler implements
             if ( $thumbFile && $thumbFile->exists() ) {
                 $dynamicMeta['image'] = [
                     '@type' => 'ImageObject',
-                    'url'   => $thumbFile->createThumb( 1200, 630 ),
+                    'url'   => $thumbFile->getCanonicalUrl(),
                 ];
             }
 
