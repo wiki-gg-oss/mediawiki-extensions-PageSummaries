@@ -92,7 +92,7 @@ class StructuredDataHandler implements
 
             // For regular pages, look up #setmainimage value
             // TODO: need to integrate PageImages in some way
-            $thumbKey = PageThumbnail::getFromParserOutput( $parserOutput );
+            $thumbKey = PageThumbnail::getFromParserOutput( $out->getTitle(), $parserOutput );
             // Now look up the file...
             $thumbFile = $thumbKey ? $this->repoGroup->findFile( $thumbKey ) : null;
             // Now add the property if the file exists

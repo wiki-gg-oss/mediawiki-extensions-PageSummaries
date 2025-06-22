@@ -18,7 +18,7 @@ final class ParserFunctions {
         $parserOutput = $parser->getOutput();
 
         // If the image has already been set, just return the input again
-        if ( PageThumbnail::getFromParserOutput( $parserOutput ) !== null ) {
+        if ( PageThumbnail::isSet( $parserOutput ) ) {
             return $fileName;
         }
 
