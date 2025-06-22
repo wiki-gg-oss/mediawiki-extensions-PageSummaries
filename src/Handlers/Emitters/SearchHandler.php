@@ -1,5 +1,5 @@
 <?php
-namespace MediaWiki\Extension\PageDescriptions\Handlers;
+namespace MediaWiki\Extension\PageDescriptions\Handlers\Emitters;
 
 use MediaWiki\Extension\PageDescriptions\PageThumbnail;
 use MediaWiki\Page\PageIdentity;

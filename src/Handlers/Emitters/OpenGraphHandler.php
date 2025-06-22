@@ -1,5 +1,5 @@
 <?php
-namespace MediaWiki\Extension\PageDescriptions\Handlers;
+namespace MediaWiki\Extension\PageDescriptions\Handlers\Emitters;
 
 use MediaWiki\Config\Config;
 use MediaWiki\Context\IContextSource;

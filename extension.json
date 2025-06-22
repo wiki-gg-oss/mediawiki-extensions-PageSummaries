@@ -25,10 +25,10 @@
 	},
 	"HookHandlers": {
 		"parser": {
-			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\ParserHandler"
+			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\Content\\ParserHandler"
 		},
 		"opengraph": {
-			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\OpenGraphHandler",
+			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\Emitters\\OpenGraphHandler",
 			"services": [
 				"MainConfig",
 				"UrlUtils",
@@ -36,7 +36,7 @@
 			]
 		},
 		"search": {
-			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\SearchHandler",
+			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\Emitters\\SearchHandler",
 			"services": [
 				"SearchResultThumbnailProvider",
 				"PageProps",
@@ -44,7 +44,7 @@
 			]
 		},
         "structureddata": {
-            "class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\StructuredDataHandler",
+            "class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\Emitters\\StructuredDataHandler",
             "services": [
                 "MainConfig",
 				"RepoGroup"

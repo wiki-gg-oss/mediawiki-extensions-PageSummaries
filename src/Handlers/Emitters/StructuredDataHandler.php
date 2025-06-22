@@ -1,5 +1,5 @@
 <?php
-namespace MediaWiki\Extension\PageDescriptions\Handlers;
+namespace MediaWiki\Extension\PageDescriptions\Handlers\Emitters;
 
 use FormatJson;
 use MediaWiki\Config\Config;

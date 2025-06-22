@@ -1,5 +1,5 @@
 <?php
-namespace MediaWiki\Extension\PageDescriptions\Handlers;
+namespace MediaWiki\Extension\PageDescriptions\Handlers\Content;
 
 use MediaWiki\Extension\PageDescriptions\ParserFunctions;
 use Parser;
