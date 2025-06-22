@@ -60,7 +60,7 @@ class StructuredDataHandler implements
                 '@context'        => 'https://schema.org',
                 '@type'           => 'WebSite',
                 'name'            => $mpNameText,
-                'alternateName'   => array_unique( array_values( array_filter( [
+                'alternateName'   => array_values( array_unique( array_filter( [
                     // Repeat the main name, it probably can't hurt
                     $mpNameText,
                     // Use just the site name
