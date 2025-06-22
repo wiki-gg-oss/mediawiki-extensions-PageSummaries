@@ -60,7 +60,7 @@ class StructuredDataHandler implements
                 '@context'        => 'https://schema.org',
                 '@type'           => 'WebSite',
                 'name'            => $mpNameText,
-                'alternateName'   => array_unique( array_filter( [
+                'alternateName'   => array_unique( array_values( array_filter( [
                     // Repeat the main name, it probably can't hurt
                     $mpNameText,
                     // Use just the site name
@@ -70,7 +70,7 @@ class StructuredDataHandler implements
                     // Google strongly considers alternate names when it doesn't like the preferred name for whatever
                     // reason. Set it to the domain name.
                     preg_replace( '/^https?:\/\//', '', $canonicalServer )
-                ] ) ),
+                ] ) ) ),
                 'url'             => $mpTitle->getFullURL( proto: PROTO_CANONICAL ),
                 'logo'            => $this->getWikiLogoData(),
                 'publisher'       => $this->getPublisherData(),
