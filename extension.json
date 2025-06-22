@@ -27,6 +27,12 @@
 		"parser": {
 			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\Content\\ParserHandler"
 		},
+		"parseroutput": {
+			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\Content\\ParserOutputUpdateHandler",
+            "services": [
+				"RevisionLookup"
+            ]
+		},
 		"opengraph": {
 			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\Emitters\\OpenGraphHandler",
 			"services": [
@@ -53,6 +59,7 @@
 	},
 	"Hooks": {
 		"ParserFirstCallInit": "parser",
+		"ContentAlterParserOutput": "parseroutput",
 		"OutputPageParserOutput": [
 			"opengraph",
 			"structureddata"
