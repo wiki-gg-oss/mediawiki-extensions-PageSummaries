@@ -31,6 +31,10 @@ final class OpenGraphHandler implements
         if ( array_key_exists( 'pagedesc:og:type', $outputPage->getHeadItemsArray() ) ) {
             return;
         }
+
+        if ( !$outputPage->getTitle() || !$outputPage->getTitle()->canExist() ) {
+            return;
+        }
         
         $props = $this->produceOpenGraphProperties(
             $outputPage,

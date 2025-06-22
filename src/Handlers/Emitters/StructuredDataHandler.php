@@ -26,7 +26,7 @@ class StructuredDataHandler implements
 	 * @return void This hook must not abort, it must return no value
 	 */
 	public function onOutputPageParserOutput( $outputPage, $parserOutput ): void {
-        if ( !$outputPage->getTitle() ) {
+        if ( !$outputPage->getTitle() || !$outputPage->getTitle()->canExist() ) {
             return;
         }
 
