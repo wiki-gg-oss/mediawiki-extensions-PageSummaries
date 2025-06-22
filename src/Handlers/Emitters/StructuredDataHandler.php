@@ -3,12 +3,14 @@ namespace MediaWiki\Extension\PageDescriptions\Handlers\Emitters;
 
 use FormatJson;
 use MediaWiki\Config\Config;
+use MediaWiki\Extension\PageDescriptions\Handlers\Content\ParserOutputUpdateHandler;
 use MediaWiki\Extension\PageDescriptions\PageSummary;
 use MediaWiki\Extension\PageDescriptions\PageThumbnail;
 use MediaWiki\Html\Html;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Output\OutputPage;
 use MediaWiki\Parser\ParserOutput;
+use MediaWiki\Revision\RevisionLookup;
 use MediaWiki\Title\Title;
 use RepoGroup;
 
@@ -17,7 +19,8 @@ class StructuredDataHandler implements
 {
     public function __construct(
         private readonly Config $config,
-        private readonly RepoGroup $repoGroup
+        private readonly RepoGroup $repoGroup,
+        private readonly RevisionLookup $revisionLookup
     ) { }
 
     /**
@@ -105,6 +108,16 @@ class StructuredDataHandler implements
                 $dynamicMeta['description'] = $summary;
             }
 
+            // Now add publication dates...
+            $pubTs = $this->getFirstRevisionTimestamp( $out, $parserOutput );
+            if ( $pubTs ) {
+                $dynamicMeta['datePublished'] = wfTimestamp( TS_ISO_8601, $pubTs );
+            }
+            $modTs = $out->getRevisionTimestamp();
+            if ( $modTs ) {
+                $dynamicMeta['dateModified'] = wfTimestamp( TS_ISO_8601, $modTs );
+            }
+
             return [
                 '@context'         => 'https://schema.org',
                 '@type'            => 'Article',
@@ -124,6 +137,16 @@ class StructuredDataHandler implements
         }
 
         return null;
+    }
+
+    private function getFirstRevisionTimestamp( OutputPage $out, ParserOutput $parserOutput ): ?string {
+        $cachedTs = $parserOutput->getExtensionData( ParserOutputUpdateHandler::PUBLISHED_DATE_KEY );
+        if ( $cachedTs ) {
+            return $cachedTs;
+        }
+
+        $revisionRecord = $this->revisionLookup->getFirstRevision( $out->getTitle() );
+        return $revisionRecord?->getTimestamp();
     }
 
     private function getWikiLogoData(): array {

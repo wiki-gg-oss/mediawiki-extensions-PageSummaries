@@ -53,7 +53,8 @@
             "class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\Emitters\\StructuredDataHandler",
             "services": [
                 "MainConfig",
-				"RepoGroup"
+				"RepoGroup",
+				"RevisionLookup"
             ]
         }
 	},
