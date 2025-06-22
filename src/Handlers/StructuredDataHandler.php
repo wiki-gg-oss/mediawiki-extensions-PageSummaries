@@ -3,6 +3,7 @@ namespace MediaWiki\Extension\PageDescriptions\Handlers;
 
 use FormatJson;
 use MediaWiki\Config\Config;
+use MediaWiki\Extension\PageDescriptions\PageSummary;
 use MediaWiki\Extension\PageDescriptions\PageThumbnail;
 use MediaWiki\Html\Html;
 use MediaWiki\MainConfigNames;
@@ -84,7 +85,8 @@ class StructuredDataHandler implements
                 ],
             ];
         } else {
-            $thumbData = [];
+            $dynamicMeta = [];
+
             // For regular pages, look up #setmainimage value
             // TODO: need to integrate PageImages in some way
             $thumbKey = PageThumbnail::getFromParserOutput( $parserOutput );
@@ -92,10 +94,15 @@ class StructuredDataHandler implements
             $thumbFile = $thumbKey ? $this->repoGroup->findFile( $thumbKey ) : null;
             // Now add the property if the file exists
             if ( $thumbFile && $thumbFile->exists() ) {
-                $thumbData['image'] = [
+                $dynamicMeta['image'] = [
                     '@type' => 'ImageObject',
                     'url'   => $thumbFile->createThumb( 1200, 630 ),
                 ];
+            }
+
+            $summary = PageSummary::getFromParserOutput( $parserOutput );
+            if ( $summary ) {
+                $dynamicMeta['description'] = $summary;
             }
 
             return [
@@ -105,7 +112,7 @@ class StructuredDataHandler implements
                 'headline'         => $out->getHTMLTitle(),
                 'mainEntityOfPage' => strip_tags( $out->getPageTitle() ),
                 'url'              => $out->getTitle()->getFullURL( proto: PROTO_CANONICAL ),
-                ...$thumbData,
+                ...$dynamicMeta,
                 'author'           => [
                     '@type'        => 'Organization',
                     'name'         => $mpNameText,
