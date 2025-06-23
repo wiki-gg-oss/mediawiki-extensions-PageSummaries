@@ -48,7 +48,7 @@ final class SearchHandler implements
             ]
 		);
 		foreach ( $pageIdentities as $strPageId => $pageIdentity ) {
-            $thumbKey = $thumbKeys[$pageIdentity->getId()] ?? null;
+            $thumbKey = ( $thumbKeys[$pageIdentity->getId()] ?? [] )[PageThumbnail::PAGEPROPS_DATA_KEY] ?? null;
             $thumbFile = $thumbKey ? $this->repoGroup->findFile( $thumbKey ) : null;
 			if ( !$thumbFile ) {
 				continue;
@@ -56,7 +56,7 @@ final class SearchHandler implements
 
 			$thumbnail = $this->thumbnailProvider->buildSearchResultThumbnailFromFile( $thumbFile, $size );
 			if ( $thumbnail ) {
-				$results[$strPageId] = $thumbnail;
+				$thumbnails[$strPageId] = $thumbnail;
 			}
 		}
     }
