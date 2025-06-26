@@ -38,6 +38,10 @@ class PageThumbnail {
     }
 
     public static function setPiFallbackCandidateTemp( ParserOutput $parserOutput, ?Title $fileTitle ): void {
+        if ( $parserOutput->getExtensionData( self::EXTENSION_DATA_KEY_PITMP ) !== null ) {
+            return;
+        }
+
         if ( $fileTitle && $fileTitle->inNamespace( NS_FILE ) ) {
             $parserOutput->setExtensionData( self::EXTENSION_DATA_KEY_PITMP, $fileTitle->getDBkey() );
         }
