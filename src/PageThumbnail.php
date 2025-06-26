@@ -8,6 +8,7 @@ use PageImages\PageImages;
 
 class PageThumbnail {
     public const EXTENSION_DATA_KEY = 'PageDesc:UserMainImage';
+    public const EXTENSION_DATA_KEY_PITMP = 'PageDesc:PInfMainImage';
     public const PAGEPROPS_DATA_KEY = 'thumb';
 
     public static function getFromParserOutput( Title $title, ParserOutput $parserOutput ): ?string {
@@ -33,6 +34,12 @@ class PageThumbnail {
     public static function setOnParserOutput( ParserOutput $parserOutput, ?Title $fileTitle ): void {
         if ( $fileTitle && $fileTitle->inNamespace( NS_FILE ) ) {
             $parserOutput->setPageProperty( self::PAGEPROPS_DATA_KEY, $fileTitle->getDBkey() );
+        }
+    }
+
+    public static function setPiFallbackCandidateTemp( ParserOutput $parserOutput, ?Title $fileTitle ): void {
+        if ( $fileTitle && $fileTitle->inNamespace( NS_FILE ) ) {
+            $parserOutput->setExtensionData( self::EXTENSION_DATA_KEY_PITMP, $fileTitle->getDBkey() );
         }
     }
 }

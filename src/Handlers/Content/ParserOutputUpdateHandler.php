@@ -2,6 +2,7 @@
 namespace MediaWiki\Extension\PageDescriptions\Handlers\Content;
 
 use MediaWiki\Content\Content;
+use MediaWiki\Extension\PageDescriptions\PageThumbnail;
 use MediaWiki\Parser\ParserOutput;
 use MediaWiki\Revision\RevisionLookup;
 use MediaWiki\Title\Title;
@@ -26,8 +27,17 @@ final class ParserOutputUpdateHandler implements
             return;
         }
 
+        // Cache first revision publication date
         $revisionRecord = $this->revisionLookup->getFirstRevision( $title );
         $ts = $revisionRecord?->getTimestamp();
         $parserOutput->setExtensionData( self::PUBLISHED_DATE_KEY, $ts );
+
+        // Handle fallback thumbnail from PortableInfoboxes
+        if ( !$parserOutput->getPageProperty( PageThumbnail::PAGEPROPS_DATA_KEY ) ) {
+            $fallbackThumbKey = $parserOutput->getExtensionData( PageThumbnail::EXTENSION_DATA_KEY_PITMP );
+            if ( $fallbackThumbKey ) {
+                $parserOutput->setPageProperty( PageThumbnail::PAGEPROPS_DATA_KEY, $fallbackThumbKey );
+            }
+        }
     }
 }
