@@ -12,6 +12,8 @@ final class ParserFunctions {
             return '';
         }
 
+        $isQuiet = trim( $frame->expand( $args[1] ?? '' ) ) === 'quiet';
+
         // Expand any wikitext in the input
         $fileName = $frame->expand( $fileName );
 
@@ -19,13 +21,13 @@ final class ParserFunctions {
 
         // If the image has already been set, just return the input again
         if ( PageThumbnail::isSet( $parserOutput ) ) {
-            return $fileName;
+            return $isQuiet ? '' : $fileName;
         }
 
         // Try to set the image
         $fileTitle = Title::newFromText( $fileName, NS_FILE );
         PageThumbnail::setOnParserOutput( $parserOutput, $fileTitle );
 
-        return $fileName;
+        return $isQuiet ? '' : $fileName;
     }
 }
