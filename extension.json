@@ -20,8 +20,19 @@
 			"i18n"
 		]
 	},
+	"ExtensionMessagesFiles": {
+		"PageDescriptionsAlias": "languages/Alias.php"
+	},
 	"AutoloadNamespaces": {
 		"MediaWiki\\Extension\\PageDescriptions\\": "src/"
+	},
+	"SpecialPages": {
+		"PagesWithoutThumbnails": {
+			"class": "MediaWiki\\Extension\\PageDescriptions\\SpecialPages\\SpecialPagesWithoutThumbnails",
+			"services": [
+				"ConnectionProvider"
+			]
+		}
 	},
 	"HookHandlers": {
 		"parser": {
