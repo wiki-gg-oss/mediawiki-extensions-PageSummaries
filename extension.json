@@ -56,7 +56,17 @@
 				"RepoGroup",
 				"RevisionLookup"
             ]
-        }
+        },
+		"infoaction": {
+			"class":"MediaWiki\\Extension\\PageDescriptions\\Handlers\\Utilities\\InfoActionHandler",
+			"services": [
+				"MainConfig",
+				"LinkRenderer",
+				"PageProps",
+				"RepoGroup",
+				"UserOptionsLookup"
+			]
+		}
 	},
 	"Hooks": {
 		"ParserFirstCallInit": "parser",
@@ -65,7 +75,8 @@
 			"opengraph",
 			"structureddata"
 		],
-		"SearchResultProvideThumbnail": "search"
+		"SearchResultProvideThumbnail": "search",
+		"InfoAction": "infoaction"
 	},
 	"config_prefix": "wgPageDesc",
 	"config": {

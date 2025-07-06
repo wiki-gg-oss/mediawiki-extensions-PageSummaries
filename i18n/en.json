@@ -5,5 +5,7 @@
         ]
     },
     "extpagedesc-desc": "",
-	"opengraphmeta-site-name": "{{SITENAME}}"
+	"opengraphmeta-site-name": "{{SITENAME}}",
+    "pagedesc-info-summary": "Article summary",
+    "pagedesc-info-thumb": "Article thumbnail"
 }

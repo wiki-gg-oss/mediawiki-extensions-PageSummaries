@@ -1,0 +1,91 @@
+<?php
+namespace MediaWiki\Extension\PageDescriptions\Handlers\Utilities;
+
+use MediaWiki\Config\Config;
+use MediaWiki\Context\IContextSource;
+use MediaWiki\Extension\PageDescriptions\PageSummary;
+use MediaWiki\Extension\PageDescriptions\PageThumbnail;
+use MediaWiki\Linker\LinkRenderer;
+use MediaWiki\MainConfigNames;
+use MediaWiki\Page\PageProps;
+use MediaWiki\Title\Title;
+use MediaWiki\User\Options\UserOptionsLookup;
+use RepoGroup;
+
+final class InfoActionHandler implements
+    \MediaWiki\Hook\InfoActionHook
+{
+	public function __construct(
+        private readonly Config $config,
+		private readonly LinkRenderer $linkRenderer,
+		private readonly PageProps $pageProps,
+		private readonly RepoGroup $repoGroup,
+        private readonly UserOptionsLookup $userOptionsLookup
+	) { }
+
+	/**
+	 * @param IContextSource $context Context, used to extract the title of the page
+	 * @param array[] &$pageInfo Auxillary information about the page.
+	 */
+	public function onInfoAction( $context, &$pageInfo ) {
+        $title = $context->getTitle();
+
+        if ( !in_array(
+            $title->getNamespace(),
+            $this->config->get( MainConfigNames::ContentNamespaces )
+        ) ) {
+            return;
+        }
+
+		$props = $this->pageProps->getProperties(
+			[ $title ],
+			[
+                PageSummary::PAGEPROPS_DATA_KEY,
+                PageThumbnail::PAGEPROPS_DATA_KEY,
+            ]
+		)[$title->getId()] ?? [];
+
+        $fallbackMessage = $context->msg( 'rightsnone' )->escaped();
+
+        $pageInfo['header-basic'][] = [
+            $context->msg( 'pagedesc-info-summary' ),
+            $this->addSummary( $context, $props ) ?? $fallbackMessage
+        ];
+        $pageInfo['header-basic'][] = [
+            $context->msg( 'pagedesc-info-thumb' ),
+            $this->addThumbnail( $context, $props ) ?? $fallbackMessage
+        ];
+	}
+
+    private function addSummary( IContextSource $context, array $props ): ?string {
+		$value = $props[PageSummary::PAGEPROPS_DATA_KEY] ?? null;
+        return $value ? htmlentities( $value ) : null;
+    }
+
+    private function addThumbnail( IContextSource $context, array $props ): ?string {
+		$thumbKey = $props[PageThumbnail::PAGEPROPS_DATA_KEY] ?? null;
+		if ( !$thumbKey ) {
+			return null;
+		}
+
+        $thumbTitle = Title::makeTitle( NS_FILE, $thumbKey );
+        $thumbFile = $this->repoGroup->findFile( $thumbKey );
+        if ( !$thumbFile ) {
+            return null;
+        }
+
+		$thumbSetting = $this->userOptionsLookup->getOption( $context->getUser(), 'thumbsize' );
+		$thumbSize = $this->config->get( MainConfigNames::ThumbLimits )[$thumbSetting];
+		$thumb = $thumbFile->transform( [ 'width' => $thumbSize ] );
+		if ( !$thumb ) {
+			return $this->linkRenderer->makeLink( $thumbTitle );
+		}
+
+        return $thumb->toHtml(
+			[
+				'alt' => $thumbTitle->getText(),
+				'desc-link' => true,
+			]
+		);
+    }
+}
