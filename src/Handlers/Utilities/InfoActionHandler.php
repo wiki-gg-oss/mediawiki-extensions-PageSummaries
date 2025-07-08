@@ -76,6 +76,9 @@ final class InfoActionHandler implements
 
 		$thumbSetting = $this->userOptionsLookup->getOption( $context->getUser(), 'thumbsize' );
 		$thumbSize = $this->config->get( MainConfigNames::ThumbLimits )[$thumbSetting];
+        // Limit the thumb size at the image's width
+        $thumbSize = min( $thumbSize, $thumbFile->getWidth() ?: 9999 );
+
 		$thumb = $thumbFile->transform( [ 'width' => $thumbSize ] );
 		if ( !$thumb ) {
 			return $this->linkRenderer->makeLink( $thumbTitle );
