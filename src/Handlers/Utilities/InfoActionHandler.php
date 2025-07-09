@@ -84,11 +84,14 @@ final class InfoActionHandler implements
 			return $this->linkRenderer->makeLink( $thumbTitle );
 		}
 
-        return $thumb->toHtml(
-			[
+        // Limit the thumbnail's size to fit available space. This is incredibly a nasty way of doing it.
+        return str_replace(
+            '<img ',
+            '<img style="max-width: 100%" ',
+            $thumb->toHtml( [
 				'alt' => $thumbTitle->getText(),
 				'desc-link' => true,
-			]
+			] )
 		);
     }
 }
