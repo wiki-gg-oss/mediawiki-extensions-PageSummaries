@@ -12,5 +12,5 @@ $specialPageAliases = [];
  * @author alex4401
  */
 $specialPageAliases['en'] = [
-    'PagesWithoutThumbnails' => [ 'PagesWithoutThumbnails', 'ListPagesWithoutThumbnails' ],
+    'PagesWithoutThumbnails' => [ 'PagesWithoutThumbnails', 'ListPagesWithoutThumbnails', 'AllPagesWithoutThumbnails' ],
 ];
