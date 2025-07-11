@@ -36,7 +36,6 @@ class SpecialPagesWithoutThumbnails extends QueryPage {
 	}
 
 	public function getQueryInfo() {
-		$joinConds['page_props'] = [ 'LEFT JOIN', [ 'page_id = pp_page', 'pp_propname' => 'expectunusedtemplate' ] ];
 		return [
 			'tables' => [ 'page', 'page_props' ],
 			'fields' => [
