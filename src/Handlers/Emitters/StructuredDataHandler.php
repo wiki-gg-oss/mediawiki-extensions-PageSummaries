@@ -59,7 +59,7 @@ class StructuredDataHandler implements
 		$mpNameText = $this->config->get( 'PageDescLdSiteNameOverride' );
 
 		$mpTitle = Title::newMainPage();
-		if ( !$$mpNameText ) {
+		if ( !$mpNameText ) {
 			$mpNameMsg = wfMessage( 'pagetitle-view-mainpage' );
 			$mpNameText = $mpNameMsg->isDisabled() ? $siteName : $mpNameMsg->text();
 		}
