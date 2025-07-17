@@ -79,7 +79,7 @@ class StructuredDataHandler implements
 					preg_replace( '/^https?:\/\//', '', $canonicalServer )
 				] ) ) ),
 				'url'             => $mpTitle->getFullURL( proto: PROTO_CANONICAL ),
-				'logo'            => $this->getWikiLogoData(),
+				'image'           => $this->getWikiLogoData(),
 				'publisher'       => $this->getPublisherData(),
 				'potentialAction' => [
 					'@type'       => 'SearchAction',
