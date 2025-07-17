@@ -65,7 +65,8 @@
             "services": [
                 "MainConfig",
 				"RepoGroup",
-				"RevisionLookup"
+				"RevisionLookup",
+				"UrlUtils"
             ]
         },
 		"infoaction": {

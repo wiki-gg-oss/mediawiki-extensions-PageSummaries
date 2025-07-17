@@ -12,6 +12,7 @@ use MediaWiki\Output\OutputPage;
 use MediaWiki\Parser\ParserOutput;
 use MediaWiki\Revision\RevisionLookup;
 use MediaWiki\Title\Title;
+use MediaWiki\Utils\UrlUtils;
 use RepoGroup;
 
 class StructuredDataHandler implements
@@ -20,7 +21,8 @@ class StructuredDataHandler implements
 	public function __construct(
 		private readonly Config $config,
 		private readonly RepoGroup $repoGroup,
-		private readonly RevisionLookup $revisionLookup
+		private readonly RevisionLookup $revisionLookup,
+		private readonly UrlUtils $urlUtils
 	) { }
 
 	/**
@@ -153,7 +155,7 @@ class StructuredDataHandler implements
 	private function getWikiLogoData(): array {
 		return [
 			'@type' => 'ImageObject',
-			'url'   => $this->config->get( MainConfigNames::Logo ),
+			'url'   => $this->urlUtils->expand( $this->config->get( MainConfigNames::Logo ), PROTO_CANONICAL ),
 		];
 	}
 
