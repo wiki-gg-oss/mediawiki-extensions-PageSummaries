@@ -54,10 +54,13 @@ class StructuredDataHandler implements
         $articlePath = $this->config->get( MainConfigNames::ArticlePath );
         $canonicalServer = $this->config->get( MainConfigNames::CanonicalServer );
         $siteName = $this->config->get( MainConfigNames::Sitename );
+	$mpNameText = $this->config->get( 'PageDescLdSiteNameOverride' );
 
         $mpTitle = Title::newMainPage();
-        $mpNameMsg = wfMessage( 'pagetitle-view-mainpage' );
-        $mpNameText = $mpNameMsg->isDisabled() ? $siteName : $mpNameMsg->text();
+	if ( !$$mpNameText ) {
+	        $mpNameMsg = wfMessage( 'pagetitle-view-mainpage' );
+        	$mpNameText = $mpNameMsg->isDisabled() ? $siteName : $mpNameMsg->text();
+	}
 
         if ( $out->getTitle()->isMainPage() ) {
             return [
@@ -65,8 +68,6 @@ class StructuredDataHandler implements
                 '@type'           => 'WebSite',
                 'name'            => $mpNameText,
                 'alternateName'   => array_values( array_unique( array_filter( [
-                    // Repeat the main name, it probably can't hurt
-                    $mpNameText,
                     // Use just the site name
                     $siteName,
                     // Experiment: append ".gg" if site name ends with "Wiki"
