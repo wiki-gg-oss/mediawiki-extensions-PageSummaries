@@ -140,7 +140,12 @@ class StructuredDataHandler implements
 					'url'          => $mpTitle->getFullURL( proto: PROTO_CANONICAL ),
 					'logo'         => $this->getWikiLogoData(),
 				],
-				'publisher'        => $this->getPublisherData(),
+				'publisher'        => [
+					'@type'        => 'Organization',
+					'name'         => $firstName,
+					'url'          => $mpTitle->getFullURL( proto: PROTO_CANONICAL ),
+					'logo'         => $this->getWikiLogoData(),
+				],
 			];
 		}
 
