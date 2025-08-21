@@ -64,20 +64,25 @@ class StructuredDataHandler implements
 			$mpNameText = $mpNameMsg->isDisabled() ? $siteName : $mpNameMsg->text();
 		}
 
+		$nameStack = array_values( array_unique( array_filter( [
+			// Use the main page name
+			$mpNameMsg,
+			// Use just the site name
+			$siteName,
+			// Experiment: append ".gg" if site name ends with "Wiki"
+			str_ends_with( $mpNameText, ' Wiki' ) ? "$mpNameText.gg" : null,
+			// Google strongly considers alternate names when it doesn't like the preferred name for whatever
+			// reason. Set it to the domain name.
+			preg_replace( '/^https?:\/\//', '', $canonicalServer )
+		] ) ) );
+		$firstName = array_shift( $nameStack );
+
 		if ( $out->getTitle()->isMainPage() ) {
 			return [
 				'@context'        => 'https://schema.org',
 				'@type'           => 'WebSite',
-				'name'            => $mpNameText,
-				'alternateName'   => array_values( array_unique( array_filter( [
-					// Use just the site name
-					$siteName,
-					// Experiment: append ".gg" if site name ends with "Wiki"
-					str_ends_with( $mpNameText, ' Wiki' ) ? "$mpNameText.gg" : null,
-					// Google strongly considers alternate names when it doesn't like the preferred name for whatever
-					// reason. Set it to the domain name.
-					preg_replace( '/^https?:\/\//', '', $canonicalServer )
-				] ) ) ),
+				'name'            => $firstName,
+				'alternateName'   => $nameStack,
 				'url'             => $mpTitle->getFullURL( proto: PROTO_CANONICAL ),
 				'image'           => $this->getWikiLogoData(),
 				'publisher'       => $this->getPublisherData(),
@@ -131,7 +136,7 @@ class StructuredDataHandler implements
 				...$dynamicMeta,
 				'author'           => [
 					'@type'        => 'Organization',
-					'name'         => $mpNameText,
+					'name'         => $firstName,
 					'url'          => $mpTitle->getFullURL( proto: PROTO_CANONICAL ),
 					'logo'         => $this->getWikiLogoData(),
 				],
