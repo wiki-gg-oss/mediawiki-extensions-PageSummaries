@@ -66,7 +66,7 @@ class StructuredDataHandler implements
 
 		$nameStack = array_values( array_unique( array_filter( [
 			// Use the main page name
-			$mpNameMsg,
+			$mpNameText,
 			// Use just the site name
 			$siteName,
 			// Experiment: append ".gg" if site name ends with "Wiki"
