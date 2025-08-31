@@ -49,7 +49,7 @@ class SpecialPagesWithoutThumbnails extends QueryPage {
 			],
 			'join_conds' => [
 				'page_props' => [ 'LEFT JOIN', [ 'page_id = pp_page',
-					'pp_propname' => [ PageThumbnail::PAGEPROPS_DATA_KEY, 'page_image_free' ] ] ],
+					'pp_propname' => [ PageThumbnail::PAGEPROPS_DATA_KEY, 'page_image_free', 'disambiguation' ] ] ],
 			],
 		];
 	}
