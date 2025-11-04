@@ -1,0 +1,163 @@
+<?php
+
+namespace MediaWiki\Extension\PageDescriptions;
+
+use MediaWiki\Json\JsonUnserializable;
+use MediaWiki\Json\JsonUnserializableTrait;
+use MediaWiki\Json\JsonUnserializer;
+use MediaWiki\Parser\Parser;
+use MediaWiki\Parser\ParserOutput;
+use MediaWiki\Title\Title;
+
+class PageSummaryData implements JsonUnserializable {
+    use JsonUnserializableTrait;
+
+    private const EXT_DATA_KEY = 'ext_pagesummaries';
+
+	/**
+     * Returns (but does not create) a PageSummaryData object for a given ParserOutput or Parser.
+	 *
+	 * @return self
+	 */
+	public static function get( Parser|ParserOutput $parser ): ?PageSummaryData {
+        if ( $parser instanceof Parser ) {
+            $parserOutput = $parser->getOutput();
+        } else {
+            $parserOutput = $parser;
+        }
+
+        return $parserOutput->getExtensionData( self::EXT_DATA_KEY );
+	}
+
+	/**
+     * Returns (and creates if needed) a PageSummaryData object for a given ParserOutput or Parser.
+	 *
+	 * @return self
+	 */
+	public static function getOrCreate( Parser|ParserOutput $parser ): PageSummaryData {
+        if ( $parser instanceof Parser ) {
+            $parserOutput = $parser->getOutput();
+        } else {
+            $parserOutput = $parser;
+        }
+
+		$retval = $parserOutput->getExtensionData( self::EXT_DATA_KEY );
+        if ( $retval === null ) {
+            $retval = new PageSummaryData();
+            $parserOutput->setExtensionData( self::EXT_DATA_KEY, $retval );
+        }
+        return $retval;
+	}
+
+    private ?string $description = null;
+    private ?string $mainThumbnailName = null;
+    private bool $isFallbackThumbnail = false;
+    private ?string $searchThumbnailName = null;
+
+    public function getDescription(): ?string {
+        return $this->description;
+    }
+
+    public function setDescription( ?string $value ): void {
+        $value = trim( $value ?? '' );
+
+        if ( empty( $value ) ) {
+            $this->description = null;
+            return;
+        }
+
+        $this->description = $value;
+    }
+
+    public function getMainThumbnailName(): ?string {
+        return $this->mainThumbnailName;
+    }
+
+    public function setMainThumbnailName( string $value, bool $isFallback = false ): bool {
+        // Ignore empty values
+        if ( empty( $value ) ) {
+            return false;
+        }
+
+        // Bail if fallback but already set (regardless of status)
+        if ( $isFallback && $this->mainThumbnailName ) {
+            return false;
+        }
+
+        // Bail if not fallback but already set to a non-fallback
+        if ( !$isFallback && !$this->isFallbackThumbnail && $this->mainThumbnailName ) {
+            return false;
+        }
+
+        $this->isFallbackThumbnail = $isFallback;
+        $this->mainThumbnailName = $value;
+
+        return true;
+    }
+
+    public function setMainThumbnailTitle( Title $value, bool $isFallback = false ): bool {
+        // Bail if target is not a file
+        if ( !$value->inNamespaces( NS_FILE, NS_MEDIA ) ) {
+            return false;
+        }
+
+        return $this->setMainThumbnailName( $value->getText(), $isFallback );
+    }
+
+    public function getSearchThumbnailName(): ?string {
+        return $this->searchThumbnailName ?? $this->mainThumbnailName;
+    }
+
+    public function setSearchThumbnailName( string $value ): bool {
+        // Ignore empty values
+        if ( empty( $value ) ) {
+            return false;
+        }
+
+        // Bail if already set
+        if ( $this->searchThumbnailName ) {
+            return false;
+        }
+
+        $this->searchThumbnailName = $value;
+
+        return true;
+    }
+
+    public function setSearchThumbnailTitle( Title $value ): bool {
+        // Bail if target is not a file
+        if ( !$value->inNamespaces( NS_FILE, NS_MEDIA ) ) {
+            return false;
+        }
+
+        return $this->setSearchThumbnailName( $value->getText() );
+    }
+
+	protected function toJsonArray(): array {
+		return [
+			'description' => $this->description,
+			'mainThumbnailName' => $this->mainThumbnailName,
+			'searchThumbnailName' => $this->searchThumbnailName,
+		];
+	}
+	/**
+	 * Reconstructs the object from its serialized form (in cache).
+	 *
+	 * @param JsonUnserializer $unserializer
+	 * @param array $json Array to be unserialized
+	 * @return self The constructed object
+	 */
+	public static function newFromJsonArray( JsonUnserializer $unserializer, array $json ) {
+		$obj = new self();
+		if ( isset( $json['description'] ) ) {
+			$obj->description = $json['description'];
+		}
+		if ( isset( $json['mainThumbnailName'] ) ) {
+			$obj->mainThumbnailName = $json['mainThumbnailName'];
+		}
+		if ( isset( $json['searchThumbnailName'] ) ) {
+			$obj->searchThumbnailName = $json['searchThumbnailName'];
+		}
+		return $obj;
+	}
+}
