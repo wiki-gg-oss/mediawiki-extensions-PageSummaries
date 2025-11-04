@@ -3,6 +3,7 @@ namespace MediaWiki\Extension\PageDescriptions\Handlers\Emitters;
 
 use MediaWiki\Config\Config;
 use MediaWiki\Context\IContextSource;
+use MediaWiki\Extension\PageDescriptions\DisplayTitleHelper;
 use MediaWiki\Extension\PageDescriptions\PageSummary;
 use MediaWiki\Extension\PageDescriptions\PageSummaryData;
 use MediaWiki\Extension\PageDescriptions\PageThumbnail;
@@ -72,7 +73,7 @@ final class OpenGraphHandler implements
             $results['og:title'] = $context->msg( 'opengraphmeta-site-name' )->parse();
         } else {
             $results['og:type'] = 'article';
-            $results['og:title'] = $title->getPrefixedText();
+            $results['og:title'] = DisplayTitleHelper::get( $title, $parserOutput );
             $results['og:site_name'] = $context->msg( 'opengraphmeta-site-name' )->parse();
         }
         

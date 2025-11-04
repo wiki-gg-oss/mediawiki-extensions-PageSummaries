@@ -3,6 +3,7 @@ namespace MediaWiki\Extension\PageDescriptions\Handlers\Emitters;
 
 use FormatJson;
 use MediaWiki\Config\Config;
+use MediaWiki\Extension\PageDescriptions\DisplayTitleHelper;
 use MediaWiki\Extension\PageDescriptions\Handlers\Content\ParserOutputUpdateHandler;
 use MediaWiki\Extension\PageDescriptions\PageSummary;
 use MediaWiki\Extension\PageDescriptions\PageSummaryData;
@@ -130,11 +131,14 @@ class StructuredDataHandler implements
 				$dynamicMeta['dateModified'] = wfTimestamp( TS_ISO_8601, $modTs );
 			}
 
+			// Getting the page's display title isn't very straightforward...
+			$pageDisplayTitle = DisplayTitleHelper::get( $out->getTitle(), $parserOutput );
+
 			return [
 				'@context'         => 'https://schema.org',
 				'@type'            => 'Article',
-				'name'             => $out->getHTMLTitle(),
-				'headline'         => $out->getHTMLTitle(),
+				'name'             => $pageDisplayTitle,
+				'headline'         => $pageDisplayTitle,
 				'mainEntityOfPage' => strip_tags( $out->getPageTitle() ),
 				'url'              => $out->getTitle()->getFullURL( proto: PROTO_CANONICAL ),
 				...$dynamicMeta,
