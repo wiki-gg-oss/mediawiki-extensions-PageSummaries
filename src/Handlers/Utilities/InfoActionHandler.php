@@ -43,6 +43,7 @@ final class InfoActionHandler implements
 			[
                 ExportedPagePropKeys::DESCRIPTION->value,
                 ExportedPagePropKeys::MAIN_THUMB->value,
+                ExportedPagePropKeys::SEARCH_THUMB->value,
             ]
 		)[$title->getId()] ?? [];
 
@@ -54,7 +55,12 @@ final class InfoActionHandler implements
         ];
         $pageInfo['header-basic'][] = [
             $context->msg( 'pagedesc-info-thumb' ),
-            $this->addThumbnail( $context, $props ) ?? $fallbackMessage
+            $this->addThumbnail( $context, $props, ExportedPagePropKeys::MAIN_THUMB->value ) ?? $fallbackMessage
+        ];
+        $pageInfo['header-basic'][] = [
+            $context->msg( 'pagedesc-info-searchthumb' ),
+            $this->addThumbnail( $context, $props, ExportedPagePropKeys::SEARCH_THUMB->value )
+                ?? $context->msg( 'pagedesc-info-searchthumb-sameasmain' )
         ];
 	}
 
@@ -63,8 +69,8 @@ final class InfoActionHandler implements
         return $value ? htmlentities( $value ) : null;
     }
 
-    private function addThumbnail( IContextSource $context, array $props ): ?string {
-		$thumbKey = $props[ExportedPagePropKeys::MAIN_THUMB->value] ?? null;
+    private function addThumbnail( IContextSource $context, array $props, string $propName ): ?string {
+		$thumbKey = $props[$propName] ?? null;
 		if ( !$thumbKey ) {
 			return null;
 		}

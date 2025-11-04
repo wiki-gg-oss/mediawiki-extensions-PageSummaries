@@ -8,6 +8,8 @@
 	"opengraphmeta-site-name": "{{SITENAME}}",
     "pagedesc-info-summary": "Article summary",
     "pagedesc-info-thumb": "Article thumbnail",
+    "pagedesc-info-searchthumb": "On-wiki search result thumbnail",
+    "pagedesc-info-searchthumb-sameasmain": "(same as the main article thumbnail)",
     "pageswithoutthumbnails": "Pages without thumbnails",
     "pagedesc-pageswithoutthumbs": "Below is a list of all content pages without an assigned thumbnail for search and third-party embeds."
 }
