@@ -8,6 +8,7 @@ use MediaWiki\Json\JsonUnserializer;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\ParserOutput;
 use MediaWiki\Title\Title;
+use PageImages\PageImages;
 
 class PageSummaryData implements JsonUnserializable {
     use JsonUnserializableTrait;
@@ -19,14 +20,18 @@ class PageSummaryData implements JsonUnserializable {
 	 *
 	 * @return self
 	 */
-	public static function get( Parser|ParserOutput $parser ): ?PageSummaryData {
+	public static function get( Parser|ParserOutput $parser, bool $allowRetrofit = false ): ?PageSummaryData {
         if ( $parser instanceof Parser ) {
             $parserOutput = $parser->getOutput();
         } else {
             $parserOutput = $parser;
         }
 
-        return $parserOutput->getExtensionData( self::EXT_DATA_KEY );
+        $retval = $parserOutput->getExtensionData( self::EXT_DATA_KEY );
+        if ( $retval === null && $allowRetrofit ) {
+            $retval = self::createTransientFromPo( $parserOutput );
+        }
+        return $retval;
 	}
 
 	/**
@@ -48,6 +53,28 @@ class PageSummaryData implements JsonUnserializable {
         }
         return $retval;
 	}
+
+    private static function createTransientFromPo( ParserOutput $parserOutput ): PageSummaryData {
+        $retval = new PageSummaryData();
+
+        // Try to restore the description (from Extension:Description2)
+        $retval->setDescription( $parserOutput->getPageProperty( 'description' ) );
+        // Try to restore the page thumbnail
+        foreach ( [
+            // PageSummaries <=1.5
+            'thumb',
+            // PageImages
+            'page_image',
+            'page_image_free',
+        ] as $possiblePropName ) {
+            $pThumb = $parserOutput->getPageProperty( $possiblePropName );
+            if ( $pThumb ) {
+                $retval->setMainThumbnailName( $pThumb, true );
+            }
+        }
+
+        return $retval;
+    }
 
     private ?string $description = null;
     private ?string $mainThumbnailName = null;
