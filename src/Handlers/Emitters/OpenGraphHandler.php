@@ -88,7 +88,13 @@ final class OpenGraphHandler implements
             $thumbFile = $thumbKey ? $this->repoGroup->findFile( $thumbKey ) : null;
             // Now add the property if the file exists
             if ( $thumbFile && $thumbFile->exists() ) {
-                $results['og:image'] = $this->urlUtils->expand( $thumbFile->createThumb( 1200, 1200 ), PROTO_CANONICAL );
+                // Either of the axes should be 1200px
+                $thumbMto = $thumbFile->transform( [ 'width' => 1200, 'height' => 1200 ] );
+                if ( $thumbMto ) {
+                    $results['og:image'] = $this->urlUtils->expand( $thumbMto->getUrl(), PROTO_CANONICAL );
+                    $results['og:image:width'] = (string)$thumbMto->getWidth();
+                    $results['og:image:height'] = (string)$thumbMto->getHeight();
+                }
             }
         }
 
