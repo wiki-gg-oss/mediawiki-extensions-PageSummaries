@@ -7,9 +7,9 @@ use MediaWiki\Title\Title;
 
 final class DisplayTitleHelper {
 	public static function get( Title $title, ParserOutput $parserOutput ): string {
-		$title = $parserOutput->getPageProperty( 'displaytitle' );
-        if ( $title ) {
-            return strip_tags( $title );
+		$displaytitle = $parserOutput->getPageProperty( 'displaytitle' );
+        if ( $displaytitle ) {
+            return strip_tags( $displaytitle );
         }
         
 		return htmlspecialchars( $title->getPrefixedText(), ENT_NOQUOTES );
