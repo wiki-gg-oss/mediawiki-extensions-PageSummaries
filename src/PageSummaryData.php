@@ -8,7 +8,6 @@ use MediaWiki\Json\JsonUnserializer;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\ParserOutput;
 use MediaWiki\Title\Title;
-use PageImages\PageImages;
 
 class PageSummaryData implements JsonUnserializable {
     use JsonUnserializableTrait;
