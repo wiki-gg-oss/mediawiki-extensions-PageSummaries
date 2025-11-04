@@ -25,4 +25,21 @@ final class ParserFunctions {
         // Shout the input back (Extension:OpenGraphMeta compatibility - though `quiet` is ours!)
         return $isQuiet ? '' : $fileName;
     }
+
+    public function setSearchImage( Parser $parser, PPFrame $frame, array $args ): string {
+        $fileName = $args[0] ?? null;
+        if ( !$fileName ) {
+            return '';
+        }
+
+        $psd = PageSummaryData::getOrCreate( $parser );
+
+        // Expand any wikitext in the input
+        $fileName = $frame->expand( $fileName );
+        $fileTitle = Title::newFromText( $fileName, NS_FILE );
+
+        $psd->setSearchThumbnailTitle( $fileTitle );
+
+        return '';
+    }
 }
