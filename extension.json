@@ -21,7 +21,8 @@
 		]
 	},
 	"ExtensionMessagesFiles": {
-		"PageDescriptionsAlias": "languages/Alias.php"
+		"PageDescriptionsAlias": "languages/Alias.php",
+		"PageSummariesMagic": "languages/Magic.php"
 	},
 	"AutoloadNamespaces": {
 		"MediaWiki\\Extension\\PageDescriptions\\": "src/"
