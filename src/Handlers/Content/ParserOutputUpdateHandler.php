@@ -54,5 +54,17 @@ final class ParserOutputUpdateHandler implements
                 }
             }
         }
+
+        // Export PageSummaryData fields as page properties
+        // TODO: uncomment after Description2 is integrated
+        // if ( $psd->getDescription() ) {
+        //     $parserOutput->setPageProperty( ExportedPagePropKeys::DESCRIPTION->value, $psd->getDescription() );
+        // }
+        if ( $psd->getMainThumbnailName() ) {
+            $parserOutput->setPageProperty( ExportedPagePropKeys::MAIN_THUMB->value, $psd->getMainThumbnailName() );
+        }
+        if ( $psd->getSearchThumbnailName() && ( $psd->getSearchThumbnailName() !== $psd->getMainThumbnailName() ) ) {
+            $parserOutput->setPageProperty( ExportedPagePropKeys::SEARCH_THUMB->value, $psd->getSearchThumbnailName() );
+        }
     }
 }
