@@ -28,9 +28,11 @@ final class ParserOutputUpdateHandler implements
         }
 
         // Cache first revision publication date
-        $revisionRecord = $this->revisionLookup->getFirstRevision( $title );
-        $ts = $revisionRecord?->getTimestamp();
-        $parserOutput->setExtensionData( self::PUBLISHED_DATE_KEY, $ts );
+        if ( $parserOutput->getExtensionData( self::PUBLISHED_DATE_KEY ) === null ) {
+            $revisionRecord = $this->revisionLookup->getFirstRevision( $title );
+            $ts = $revisionRecord?->getTimestamp();
+            $parserOutput->setExtensionData( self::PUBLISHED_DATE_KEY, $ts );
+        }
 
         // Handle fallback thumbnail from PortableInfoboxes
         if ( !$parserOutput->getPageProperty( PageThumbnail::PAGEPROPS_DATA_KEY ) ) {
