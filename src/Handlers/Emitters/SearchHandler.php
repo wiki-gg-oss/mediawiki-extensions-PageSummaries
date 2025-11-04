@@ -1,6 +1,8 @@
 <?php
 namespace MediaWiki\Extension\PageDescriptions\Handlers\Emitters;
 
+use MediaWiki\Extension\PageDescriptions\ExportedPagePropKeys;
+use MediaWiki\Extension\PageDescriptions\PageSummaryData;
 use MediaWiki\Extension\PageDescriptions\PageThumbnail;
 use MediaWiki\Page\PageIdentity;
 use MediaWiki\Page\PageProps;
@@ -44,11 +46,16 @@ final class SearchHandler implements
 		$thumbKeys = $this->pageProps->getProperties(
 			$pageIdentities,
 			[
-                PageThumbnail::PAGEPROPS_DATA_KEY
+				ExportedPagePropKeys::SEARCH_THUMB->value,
+                ExportedPagePropKeys::MAIN_THUMB->value,
             ]
 		);
 		foreach ( $pageIdentities as $strPageId => $pageIdentity ) {
-            $thumbKey = ( $thumbKeys[$pageIdentity->getId()] ?? [] )[PageThumbnail::PAGEPROPS_DATA_KEY] ?? null;
+			$propValues = ( $thumbKeys[$pageIdentity->getId()] ?? [] );
+            $thumbKey = $propValues[ExportedPagePropKeys::SEARCH_THUMB->value]
+				?? $propValues[ExportedPagePropKeys::MAIN_THUMB->value]
+				?? null;
+
             $thumbFile = $thumbKey ? $this->repoGroup->findFile( $thumbKey ) : null;
 			if ( !$thumbFile ) {
 				continue;

@@ -3,6 +3,7 @@ namespace MediaWiki\Extension\PageDescriptions\Handlers\Utilities;
 
 use MediaWiki\Config\Config;
 use MediaWiki\Context\IContextSource;
+use MediaWiki\Extension\PageDescriptions\ExportedPagePropKeys;
 use MediaWiki\Extension\PageDescriptions\PageSummary;
 use MediaWiki\Extension\PageDescriptions\PageThumbnail;
 use MediaWiki\Linker\LinkRenderer;
@@ -40,8 +41,8 @@ final class InfoActionHandler implements
 		$props = $this->pageProps->getProperties(
 			[ $title ],
 			[
-                PageSummary::PAGEPROPS_DATA_KEY,
-                PageThumbnail::PAGEPROPS_DATA_KEY,
+                ExportedPagePropKeys::DESCRIPTION->value,
+                ExportedPagePropKeys::MAIN_THUMB->value,
             ]
 		)[$title->getId()] ?? [];
 
@@ -58,12 +59,12 @@ final class InfoActionHandler implements
 	}
 
     private function addSummary( IContextSource $context, array $props ): ?string {
-		$value = $props[PageSummary::PAGEPROPS_DATA_KEY] ?? null;
+		$value = $props[ExportedPagePropKeys::DESCRIPTION->value] ?? null;
         return $value ? htmlentities( $value ) : null;
     }
 
     private function addThumbnail( IContextSource $context, array $props ): ?string {
-		$thumbKey = $props[PageThumbnail::PAGEPROPS_DATA_KEY] ?? null;
+		$thumbKey = $props[ExportedPagePropKeys::MAIN_THUMB->value] ?? null;
 		if ( !$thumbKey ) {
 			return null;
 		}

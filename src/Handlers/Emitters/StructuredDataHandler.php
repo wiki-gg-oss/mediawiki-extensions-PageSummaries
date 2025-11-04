@@ -5,6 +5,7 @@ use FormatJson;
 use MediaWiki\Config\Config;
 use MediaWiki\Extension\PageDescriptions\Handlers\Content\ParserOutputUpdateHandler;
 use MediaWiki\Extension\PageDescriptions\PageSummary;
+use MediaWiki\Extension\PageDescriptions\PageSummaryData;
 use MediaWiki\Extension\PageDescriptions\PageThumbnail;
 use MediaWiki\Html\Html;
 use MediaWiki\MainConfigNames;
@@ -100,9 +101,10 @@ class StructuredDataHandler implements
 		} else {
 			$dynamicMeta = [];
 
+			$psd = PageSummaryData::get( $parserOutput, allowRetrofit: true );
+
 			// For regular pages, look up #setmainimage value
-			// TODO: need to integrate PageImages in some way
-			$thumbKey = PageThumbnail::getFromParserOutput( $out->getTitle(), $parserOutput );
+			$thumbKey = $psd->getMainThumbnailName();
 			// Now look up the file...
 			$thumbFile = $thumbKey ? $this->repoGroup->findFile( $thumbKey ) : null;
 			// Now add the property if the file exists
@@ -113,7 +115,7 @@ class StructuredDataHandler implements
 				];
 			}
 
-			$summary = PageSummary::getFromParserOutput( $parserOutput );
+			$summary = $psd->getDescription();
 			if ( $summary ) {
 				$dynamicMeta['description'] = $summary;
 			}

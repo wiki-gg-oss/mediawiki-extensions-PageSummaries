@@ -4,6 +4,7 @@ namespace MediaWiki\Extension\PageDescriptions\Handlers\Emitters;
 use MediaWiki\Config\Config;
 use MediaWiki\Context\IContextSource;
 use MediaWiki\Extension\PageDescriptions\PageSummary;
+use MediaWiki\Extension\PageDescriptions\PageSummaryData;
 use MediaWiki\Extension\PageDescriptions\PageThumbnail;
 use MediaWiki\Html\Html;
 use MediaWiki\MainConfigNames;
@@ -61,6 +62,8 @@ final class OpenGraphHandler implements
     ): array {
         $results = [];
 
+        $psd = PageSummaryData::get( $parserOutput, allowRetrofit: true );
+
         $isMainPage = $title->isMainPage();
 
         // Output title properties
@@ -82,8 +85,7 @@ final class OpenGraphHandler implements
             $results['og:image'] = $this->config->get( MainConfigNames::Logo );
         } else {
             // For regular pages, look up #setmainimage value
-            // TODO: need to integrate PageImages in some way
-            $thumbKey = PageThumbnail::getFromParserOutput( $title, $parserOutput );
+            $thumbKey = $psd->getMainThumbnailName();
             // Now look up the file...
             $thumbFile = $thumbKey ? $this->repoGroup->findFile( $thumbKey ) : null;
             // Now add the property if the file exists
@@ -99,7 +101,7 @@ final class OpenGraphHandler implements
         }
 
         // Handle the summary (requires Description2)
-        $summary = PageSummary::getFromParserOutput( $parserOutput );
+        $summary = $psd->getDescription();
         if ( $summary ) {
             $results['og:description'] = $summary;
         }

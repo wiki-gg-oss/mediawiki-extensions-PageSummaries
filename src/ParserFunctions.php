@@ -14,20 +14,15 @@ final class ParserFunctions {
 
         $isQuiet = trim( $frame->expand( $args[1] ?? '' ) ) === 'quiet';
 
+        $psd = PageSummaryData::getOrCreate( $parser );
+
         // Expand any wikitext in the input
         $fileName = $frame->expand( $fileName );
-
-        $parserOutput = $parser->getOutput();
-
-        // If the image has already been set, just return the input again
-        if ( PageThumbnail::isSet( $parserOutput ) ) {
-            return $isQuiet ? '' : $fileName;
-        }
-
-        // Try to set the image
         $fileTitle = Title::newFromText( $fileName, NS_FILE );
-        PageThumbnail::setOnParserOutput( $parserOutput, $fileTitle );
 
+        $psd->setMainThumbnailTitle( $fileTitle );
+
+        // Shout the input back (Extension:OpenGraphMeta compatibility - though `quiet` is ours!)
         return $isQuiet ? '' : $fileName;
     }
 }
