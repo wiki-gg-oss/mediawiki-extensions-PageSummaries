@@ -127,6 +127,10 @@ class PageSummaryData implements JsonUnserializable {
             return false;
         }
 
+        if ( !$value->exists() ) {
+            return false;
+        }
+
         return $this->setMainThumbnailName( $value->getText(), $isFallback );
     }
 
