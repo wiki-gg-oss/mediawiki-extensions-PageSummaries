@@ -20,7 +20,9 @@ final class ParserFunctions {
         $fileName = $frame->expand( $fileName );
         $fileTitle = Title::newFromText( $fileName, NS_FILE );
 
-        $psd->setMainThumbnailTitle( $fileTitle );
+        if ( $fileTitle ) {
+            $psd->setMainThumbnailTitle( $fileTitle );
+        }
 
         // Shout the input back (Extension:OpenGraphMeta compatibility - though `quiet` is ours!)
         return $isQuiet ? '' : $fileName;
@@ -38,7 +40,9 @@ final class ParserFunctions {
         $fileName = $frame->expand( $fileName );
         $fileTitle = Title::newFromText( $fileName, NS_FILE );
 
-        $psd->setSearchThumbnailTitle( $fileTitle );
+        if ( $fileTitle ) {
+            $psd->setSearchThumbnailTitle( $fileTitle );
+        }
 
         return '';
     }
