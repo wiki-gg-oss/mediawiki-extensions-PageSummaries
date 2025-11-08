@@ -1,7 +1,7 @@
 <?php
 namespace MediaWiki\Extension\PageDescriptions\SpecialPages;
 
-use MediaWiki\Extension\PageDescriptions\PageThumbnail;
+use MediaWiki\Extension\PageDescriptions\ExportedPagePropKeys;
 use MediaWiki\MainConfigNames;
 use MediaWiki\SpecialPage\QueryPage;
 use MediaWiki\Title\Title;
@@ -49,7 +49,7 @@ class SpecialPagesWithoutThumbnails extends QueryPage {
 			],
 			'join_conds' => [
 				'page_props' => [ 'LEFT JOIN', [ 'page_id = pp_page',
-					'pp_propname' => [ PageThumbnail::PAGEPROPS_DATA_KEY, 'page_image_free', 'disambiguation' ] ] ],
+					'pp_propname' => [ ExportedPagePropKeys::MAIN_THUMB->value, 'page_image_free', 'disambiguation' ] ] ],
 			],
 		];
 	}
