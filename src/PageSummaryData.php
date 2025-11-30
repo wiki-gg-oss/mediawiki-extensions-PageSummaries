@@ -122,6 +122,11 @@ class PageSummaryData implements JsonUnserializable {
     }
 
     public function setMainThumbnailTitle( Title $value, bool $isFallback = false ): bool {
+        // Bail if the title is external
+        if ( $value->isExternal() ) {
+            return false;
+        }
+
         // Bail if target is not a file
         if ( !$value->inNamespaces( NS_FILE, NS_MEDIA ) ) {
             return false;
@@ -155,6 +160,11 @@ class PageSummaryData implements JsonUnserializable {
     }
 
     public function setSearchThumbnailTitle( Title $value ): bool {
+        // Bail if the title is external
+        if ( $value->isExternal() ) {
+            return false;
+        }
+
         // Bail if target is not a file
         if ( !$value->inNamespaces( NS_FILE, NS_MEDIA ) ) {
             return false;
