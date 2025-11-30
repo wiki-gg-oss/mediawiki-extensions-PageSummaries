@@ -132,6 +132,11 @@ class PageSummaryData implements JsonUnserializable {
             return false;
         }
 
+        // Copy the title with NS_MEDIA
+        if ( !$value->inNamespace( NS_MEDIA ) ) {
+            $value = Title::makeTitle( NS_MEDIA, $value->getText() );
+        }
+
         if ( !$value->exists() ) {
             return false;
         }
@@ -168,6 +173,11 @@ class PageSummaryData implements JsonUnserializable {
         // Bail if target is not a file
         if ( !$value->inNamespaces( NS_FILE, NS_MEDIA ) ) {
             return false;
+        }
+
+        // Copy the title with NS_MEDIA
+        if ( !$value->inNamespace( NS_MEDIA ) ) {
+            $value = Title::makeTitle( NS_MEDIA, $value->getText() );
         }
 
         return $this->setSearchThumbnailName( $value->getText() );
