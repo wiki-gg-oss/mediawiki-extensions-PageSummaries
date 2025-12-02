@@ -7,7 +7,7 @@
 	],
 	"url": "https://wiki.gg",
 	"descriptionmsg": "extpagedesc-desc",
-	"license-name": "Proprietary",
+	"license-name": "GPL-3.0-or-later",
 	"type": "other",
 	"requires": {
 		"MediaWiki": ">= 1.43.0",
