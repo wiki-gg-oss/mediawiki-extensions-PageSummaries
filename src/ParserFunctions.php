@@ -18,7 +18,7 @@ final class ParserFunctions {
 
         // Expand any wikitext in the input
         $fileName = $frame->expand( $fileName );
-        $fileTitle = Title::newFromText( $fileName, NS_MEDIA );
+        $fileTitle = Title::newFromText( $fileName, NS_FILE );
 
         if ( $fileTitle ) {
             $psd->setMainThumbnailTitle( $fileTitle );
@@ -38,7 +38,7 @@ final class ParserFunctions {
 
         // Expand any wikitext in the input
         $fileName = $frame->expand( $fileName );
-        $fileTitle = Title::newFromText( $fileName, NS_MEDIA );
+        $fileTitle = Title::newFromText( $fileName, NS_FILE );
 
         if ( $fileTitle ) {
             $psd->setSearchThumbnailTitle( $fileTitle );

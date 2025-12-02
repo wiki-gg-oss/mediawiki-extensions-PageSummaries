@@ -5,6 +5,7 @@ namespace MediaWiki\Extension\PageDescriptions;
 use MediaWiki\Json\JsonUnserializable;
 use MediaWiki\Json\JsonUnserializableTrait;
 use MediaWiki\Json\JsonUnserializer;
+use MediaWiki\MediaWikiServices;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\ParserOutput;
 use MediaWiki\Title\Title;
@@ -121,7 +122,7 @@ class PageSummaryData implements JsonUnserializable {
         return true;
     }
 
-    public function setMainThumbnailTitle( Title $value, bool $isFallback = false ): bool {
+    private function doCommonSetFileTitleChecks( Title $value ): bool {
         // Bail if the title is external
         if ( $value->isExternal() ) {
             return false;
@@ -132,16 +133,30 @@ class PageSummaryData implements JsonUnserializable {
             return false;
         }
 
-        // Copy the title with NS_MEDIA
-        if ( !$value->inNamespace( NS_MEDIA ) ) {
-            $value = Title::makeTitle( NS_MEDIA, $value->getText() );
+        // Ensure the target points at a file description page, since Title::exists does not cover media files.
+        // We'll do a media check later as a backup.
+        if ( $value->inNamespace( NS_MEDIA ) ) {
+            $value = Title::makeTitle( NS_FILE, $value->getText() );
         }
 
+        // Bail if the file does not exist
         if ( !$value->exists() ) {
-            return false;
+            // File description check failed, but is the media file actually missing? This can happen under some
+            // circumstances on the same wiki, but is more common around interwiki files.
+            $repoGroup = MediaWikiServices::getInstance()->getRepoGroup();
+            if ( !$repoGroup->findFile( $value ) ) {
+                return false;
+            }
         }
 
-        return $this->setMainThumbnailName( $value->getText(), $isFallback );
+        return true;
+    }
+
+    public function setMainThumbnailTitle( Title $value, bool $isFallback = false ): bool {
+        if ( $this->doCommonSetFileTitleChecks( $value ) ) {
+            return $this->setMainThumbnailName( $value->getText(), $isFallback );
+        }
+        return false;
     }
 
     public function getSearchThumbnailName(): ?string {
@@ -165,22 +180,10 @@ class PageSummaryData implements JsonUnserializable {
     }
 
     public function setSearchThumbnailTitle( Title $value ): bool {
-        // Bail if the title is external
-        if ( $value->isExternal() ) {
-            return false;
+        if ( $this->doCommonSetFileTitleChecks( $value ) ) {
+            return $this->setSearchThumbnailName( $value->getText() );
         }
-
-        // Bail if target is not a file
-        if ( !$value->inNamespaces( NS_FILE, NS_MEDIA ) ) {
-            return false;
-        }
-
-        // Copy the title with NS_MEDIA
-        if ( !$value->inNamespace( NS_MEDIA ) ) {
-            $value = Title::makeTitle( NS_MEDIA, $value->getText() );
-        }
-
-        return $this->setSearchThumbnailName( $value->getText() );
+        return false;
     }
 
 	protected function toJsonArray(): array {
