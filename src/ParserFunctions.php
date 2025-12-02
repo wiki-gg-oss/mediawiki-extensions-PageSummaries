@@ -4,8 +4,13 @@ namespace MediaWiki\Extension\PageDescriptions;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\PPFrame;
 use MediaWiki\Title\Title;
+use RepoGroup;
 
 final class ParserFunctions {
+	public function __construct(
+        private readonly RepoGroup $repoGroup
+    ) { }
+
     public function setMainImage( Parser $parser, PPFrame $frame, array $args ): string {
         $fileName = $args[0] ?? null;
         if ( !$fileName ) {
@@ -21,7 +26,13 @@ final class ParserFunctions {
         $fileTitle = Title::newFromText( $fileName, NS_FILE );
 
         if ( $fileTitle ) {
-            $psd->setMainThumbnailTitle( $fileTitle );
+            $isGood = $psd->setMainThumbnailTitle( $fileTitle );
+            $file = $isGood ? $this->repoGroup->findFile( $fileTitle ) : false;
+            if ( $file ) {
+                $parser->getOutput()->addImage( $fileTitle, $file->getTimestamp(), $file->getSha1() );
+            } else {
+                $parser->getOutput()->addImage( $fileTitle, false, false );
+            }
         }
 
         // Shout the input back (Extension:OpenGraphMeta compatibility - though `quiet` is ours!)
@@ -41,7 +52,13 @@ final class ParserFunctions {
         $fileTitle = Title::newFromText( $fileName, NS_FILE );
 
         if ( $fileTitle ) {
-            $psd->setSearchThumbnailTitle( $fileTitle );
+            $isGood = $psd->setSearchThumbnailTitle( $fileTitle );
+            $file = $isGood ? $this->repoGroup->findFile( $fileTitle ) : false;
+            if ( $file ) {
+                $parser->getOutput()->addImage( $fileTitle, $file->getTimestamp(), $file->getSha1() );
+            } else {
+                $parser->getOutput()->addImage( $fileTitle, false, false );
+            }
         }
 
         return '';

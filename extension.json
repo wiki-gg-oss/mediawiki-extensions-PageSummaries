@@ -37,7 +37,10 @@
 	},
 	"HookHandlers": {
 		"parser": {
-			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\Content\\ParserHandler"
+			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\Content\\ParserHandler",
+			"services": [
+				"RepoGroup"
+			]
 		},
 		"parseroutput": {
 			"class": "MediaWiki\\Extension\\PageDescriptions\\Handlers\\Content\\ParserOutputUpdateHandler",
