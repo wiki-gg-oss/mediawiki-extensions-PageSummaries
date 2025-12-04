@@ -5,7 +5,7 @@
 		"wiki.gg development team",
 		"alex4401 <alex@wiki.gg>"
 	],
-	"url": "https://wiki.gg",
+	"url": "https://github.com/wiki-gg-oss/mediawiki-extensions-PageSummaries",
 	"descriptionmsg": "extpagedesc-desc",
 	"license-name": "GPL-3.0-or-later",
 	"type": "other",
@@ -16,12 +16,12 @@
 		}
 	},
 	"MessagesDirs": {
-		"PageDescriptions": [
+		"PageSummaries": [
 			"i18n"
 		]
 	},
 	"ExtensionMessagesFiles": {
-		"PageDescriptionsAlias": "languages/Alias.php",
+		"PageSummariesAlias": "languages/Alias.php",
 		"PageSummariesMagic": "languages/Magic.php"
 	},
 	"AutoloadNamespaces": {
